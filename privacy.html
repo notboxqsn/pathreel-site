@@ -190,10 +190,10 @@
 
 <main>
   <h1>Privacy <span class="accent">Policy</span></h1>
-  <p class="meta">Effective May 21, 2026 · Last updated May 21, 2026</p>
+  <p class="meta">Effective May 21, 2026 · Last updated December 22, 2026</p>
 
   <div class="intro">
-    PathReel is built on a simple idea: your memories belong to you. The app records your trips, imports your photos, and reads your workouts entirely on your device. There is no PathReel server. There are no accounts. There is no analytics SDK watching you. This page describes exactly what the app does and does not do with your data.
+    PathReel is built on a simple idea: your memories belong to you. The app records your trips, imports your photos, and reads your workouts entirely on your device. There is no PathReel server. There are no accounts. There is no analytics SDK watching you. The one exception to "everything stays on your device" is <strong>Together</strong>, an optional feature that shares your live position with people you invite, and only while you are recording a trip with them. This page describes exactly what the app does and does not do with your data.
   </div>
 
   <section>
@@ -218,6 +218,12 @@
       <li>PathReel only <strong>reads</strong> from HealthKit. It never writes to your health data.</li>
     </ul>
 
+    <h3>Together (Optional Live Location Sharing)</h3>
+    <ul>
+      <li>Only if you start or join a Together session: your display name, your current GPS position, speed, heading, and the time of the last update. If you started the session, the route you have driven, walked, or ridden since the session began is shared too.</li>
+      <li>This is shared only with the people who have the session's 8-character code, and only while your recording is running. See section 3 for where it is stored and when it is deleted.</li>
+    </ul>
+
     <h3>App Preferences</h3>
     <ul>
       <li>Settings you configure (units, language, recording defaults, group names) are saved in a local SQLite database within the app sandbox.</li>
@@ -229,7 +235,7 @@
     <ul>
       <li>No account, email, phone number, or password — PathReel has no login.</li>
       <li>No analytics SDK and no crash reporting SDK from PathReel itself.</li>
-      <li>Your trip GPS data, photos, and workouts are never sent off your device for advertising, profiling, or any other purpose — they are not shared with Google AdMob or anyone else (see section 4 for what AdMob does and does not see).</li>
+      <li>Your trip GPS data, photos, and workouts are never sent off your device for advertising, profiling, or any other purpose — they are not shared with Google AdMob or anyone else (see section 4 for what AdMob does and does not see). The only location that leaves your device is the live position you choose to share with your group through Together (section 3).</li>
       <li>No contacts, calendar, microphone, or camera access.</li>
     </ul>
   </section>
@@ -241,7 +247,17 @@
     <p>All trip data, photos thumbnails, settings, and workout imports are stored in a SQLite database inside the PathReel app sandbox on your iPhone. This data is governed by iOS Data Protection and is encrypted at rest while your device is locked.</p>
 
     <h3>iCloud (Optional)</h3>
-    <p>If you enable iCloud sync in Settings, your trip database is backed up to your personal iCloud Drive container. This is end-to-end encrypted by Apple. PathReel cannot read this data and Apple cannot decrypt it. Disabling iCloud sync stops new backups and removing the app from iCloud is described in section 6 below.</p>
+    <p>If you enable iCloud backup in Settings, your trip database is backed up to your personal iCloud Drive. Apple encrypts it in transit and at rest. If you have turned on Advanced Data Protection for iCloud, it is end-to-end encrypted and only your trusted devices can decrypt it; otherwise Apple holds the encryption keys. PathReel cannot access your iCloud data in either case. Disabling iCloud backup stops new backups, and deleting existing backups is described in section 6 below.</p>
+
+    <h3>Together Sessions (Apple CloudKit)</h3>
+    <p>Together uses Apple's CloudKit public database. PathReel still runs no server of its own: the records are stored by Apple and exchanged directly between the devices in the session.</p>
+    <ul>
+      <li><strong>What is stored:</strong> the session (its 8-character code, the starter's display name, transport mode, alert distance, and live position), the starter's route during the session, and one record per member who shares their position (display name and live position).</li>
+      <li><strong>Who can see it:</strong> anyone who has the session code. Share the code or invite link only with people you want to see your position. The records are protected by Apple in transit and at rest, but they are not end-to-end encrypted.</li>
+      <li><strong>Joining without sharing:</strong> when you join, you can turn off "Let the group see my position". You still see the others, but nothing about your position is uploaded. Sharing your own position requires being signed in to iCloud; viewing does not.</li>
+      <li><strong>When it is deleted:</strong> when the person who started the session stops recording or ends the session, the session and its route are deleted. When a member leaves, stops recording, or the session ends, that member's record is deleted. If the app is closed by iOS in the middle of a session, the cleanup happens the next time PathReel opens. If PathReel is deleted from a phone during a session, that phone's record cannot clean itself up.</li>
+      <li><strong>Availability:</strong> Together is not currently offered in mainland China.</li>
+    </ul>
 
     <h3>PathReel Servers</h3>
     <p>There are none. PathReel does not operate any server that receives, stores, or processes your data. The app makes no network requests other than:</p>
@@ -249,6 +265,7 @@
       <li>Fetching map tiles from Apple Maps when you view a trip.</li>
       <li>Fetching attraction information from Wikipedia, UNESCO, and similar public sources when you tap to see details about a place. These requests contain only the coordinates of the place you tapped, not any identifying information about you.</li>
       <li>Optional update checks against the App Store.</li>
+      <li>Reading and writing Together session records in Apple's CloudKit, only while you are in a Together session.</li>
     </ul>
   </section>
 
@@ -274,7 +291,8 @@
       <li><strong>Photos / PhotoKit</strong> — to read photo metadata for trip matching.</li>
       <li><strong>Core Location</strong> — to record GPS while a trip is active.</li>
       <li><strong>MapKit</strong> — to render maps inside the app.</li>
-      <li><strong>iCloud Drive</strong> — for optional end-to-end encrypted sync.</li>
+      <li><strong>iCloud Drive</strong> — for optional backup.</li>
+      <li><strong>CloudKit</strong> — to exchange live positions during an optional Together session.</li>
       <li><strong>Game Center</strong> — for leaderboard participation.</li>
     </ul>
   </section>
@@ -286,8 +304,9 @@
       <li>To generate cinematic 3D video replays of your routes.</li>
       <li>To compute statistics (countries visited, distance traveled, etc.) for your eyes only.</li>
       <li>To match photos to trips by timestamp and location.</li>
+      <li>During a Together session: to show the people in your group where each other are, and to give spoken or notification alerts (for example, when someone falls behind).</li>
     </ul>
-    <p>Your trip data, photos, and workouts <strong>never</strong> leave your device for advertising, profiling, or any other purpose. Only the ad-related signals described under "Google AdMob" in section 4 are read by the AdMob SDK to display ads. PathReel does not sell or share any of your personal data with anyone.</p>
+    <p>Your trip data, photos, and workouts <strong>never</strong> leave your device for advertising, profiling, or any other purpose. The live position you share through Together is used only to show it to your group during the session. Only the ad-related signals described under "Google AdMob" in section 4 are read by the AdMob SDK to display ads. PathReel does not sell or share any of your personal data with anyone.</p>
   </section>
 
   <section>
@@ -302,6 +321,9 @@
     <h3>Delete iCloud Backups</h3>
     <p>iOS Settings → tap your Apple ID at the top → iCloud → Manage Account Storage → PathReel → Delete Data. This permanently removes the iCloud backup. Apple's privacy policy governs the deletion timeline.</p>
 
+    <h3>Stop Sharing Your Position (Together)</h3>
+    <p>During a session, tap the Together button on the Record screen: the starter can end the session for everyone, and a member can turn off sharing or leave. Stopping your recording also stops sharing. In every case your Together record is deleted as described in section 3.</p>
+
     <h3>Export Your Data</h3>
     <p>Settings tab → Export Data exports a JSON file containing every trip, point, and group you've recorded. You can store this wherever you wish — Files app, iCloud Drive, email, etc. This is portable and re-importable.</p>
 
@@ -311,7 +333,7 @@
 
   <section>
     <h2>7. Children's Privacy</h2>
-    <p>PathReel is not directed at children under 13 and we do not knowingly collect data from minors. As described above, the app does not collect personally identifiable information from anyone. If you are a parent or guardian and have concerns, please contact us using the address below.</p>
+    <p>PathReel is not directed at children under 13 and we do not knowingly collect data from minors. As described above, the app does not collect personally identifiable information from anyone. The only information that leaves the device about a person is the display name and live position shared during an optional Together session. If you are a parent or guardian and have concerns, please contact us using the address below.</p>
   </section>
 
   <section>
