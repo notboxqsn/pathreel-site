@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>PathReel Together</title>
+<link rel="icon" href="/icon.png">
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0b0d12; color: #f2f4f8;
+         min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+  main { width: min(420px, 100% - 40px); text-align: center; padding: 32px 0; }
+  img.icon { width: 72px; height: 72px; border-radius: 16px; }
+  h1 { font-size: 24px; margin: 16px 0 6px; }
+  p { color: #a9b0bd; line-height: 1.5; margin: 0 0 18px; }
+  .code { font-size: 38px; font-weight: 900; letter-spacing: 6px; margin: 10px 0 22px; font-family: ui-monospace, Menlo, monospace; }
+  a.btn { display: block; padding: 15px; border-radius: 14px; font-weight: 700; font-size: 17px; text-decoration: none; margin-bottom: 12px; }
+  .primary { background: #ff9500; color: #fff; }
+  .secondary { background: #1d2230; color: #f2f4f8; }
+  .wechat { display: none; background: #1d2230; border-radius: 14px; padding: 14px; margin-bottom: 16px; color: #ffcf7a; }
+  .err { color: #ff6b6b; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="/icon.png" alt="PathReel">
+  <h1 id="title">Join Together</h1>
+  <p id="sub">Open PathReel to see each other's live position on the way.</p>
+  <div class="wechat" id="wechat">Tap ··· in the top-right corner and choose "Open in Safari".</div>
+  <div class="code" id="code"></div>
+  <a class="btn primary" id="open" href="#">Open in PathReel</a>
+  <a class="btn secondary" id="store" href="https://apps.apple.com/app/id6761773065">Get PathReel on the App Store</a>
+  <p id="hint">If PathReel doesn't open, install it, then enter the code under Record → Join Together.</p>
+</main>
+<script>
+(function () {
+  var zh = /^zh/i.test(navigator.language || '');
+  var tw = /^zh-(TW|HK|Hant)/i.test(navigator.language || '');
+  var T = zh ? (tw ? {
+    title: '加入同行', sub: '打開 PathReel，同行途中大家能互相看到即時位置。', wechat: '請點右上角 ··· ，選擇「在 Safari 中打開」。',
+    open: '在 PathReel 中打開', store: '在 App Store 下載 PathReel', hint: '如果沒有自動打開，請先安裝 PathReel，然後在「記錄」頁點「加入同行」輸入加入碼。',
+    bad: '連結無效：缺少加入碼。'
+  } : {
+    title: '加入同行', sub: '打开 PathReel，同行途中大家能互相看到实时位置。', wechat: '请点右上角 ··· ，选择「在 Safari 中打开」。',
+    open: '在 PathReel 中打开', store: '在 App Store 下载 PathReel', hint: '如果没有自动打开，请先安装 PathReel，然后在「记录」页点「加入同行」输入加入码。',
+    bad: '链接无效：缺少加入码。'
+  }) : null;
+  function $(id) { return document.getElementById(id); }
+  if (T) {
+    document.documentElement.lang = tw ? 'zh-TW' : 'zh-CN';
+    $('title').textContent = T.title; $('sub').textContent = T.sub; $('wechat').textContent = T.wechat;
+    $('open').textContent = T.open; $('store').textContent = T.store; $('hint').textContent = T.hint;
+  }
+  var m = location.search.match(/[?&]c=([A-Za-z0-9]{8})/);
+  if (!m) {
+    $('code').textContent = '';
+    $('sub').textContent = T ? T.bad : 'Invalid link: the code is missing.';
+    $('sub').className = 'err';
+    $('open').style.display = 'none';
+    return;
+  }
+  var code = m[1].toUpperCase();
+  $('code').textContent = code;
+  var deep = 'pathreel://convoy?c=' + code;
+  $('open').href = deep;
+  var inWeChat = /MicroMessenger/i.test(navigator.userAgent);
+  if (inWeChat) { $('wechat').style.display = 'block'; return; }
+  // Try once automatically; the button stays for a manual retry.
+  setTimeout(function () { location.href = deep; }, 300);
+})();
+</script>
+</body>
+</html>
